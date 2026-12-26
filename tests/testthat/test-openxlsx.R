@@ -158,3 +158,25 @@ test_that("Data written in appropriate format", {
   expect_equal(dfr[[2]], -1:-2 + 0.5)
   expect_equal(dfr[[3]], letters[1:2])
 })
+
+
+test_that("Bugfix: row heights are numbers on the table rows", {
+  heights <- function(hx) {
+    xlsx <- tempfile(fileext = ".xlsx")
+    on.exit(unlink(xlsx))
+    openxlsx::saveWorkbook(as_Workbook(hx), xlsx)
+    sheet <- xml2::read_xml(unz(xlsx, "xl/worksheets/sheet1.xml"))
+    rows <- xml2::xml_find_all(sheet, ".//d1:row", xml2::xml_ns(sheet))
+    setNames(xml2::xml_attr(rows, "ht"), xml2::xml_attr(rows, "r"))
+  }
+
+  hx <- huxtable(a = 1:2)
+  expect_true(all(is.na(heights(hx))))
+
+  row_height(hx) <- c(.2, .3, .5)
+  caption(hx) <- "Caption"
+  expect_equal(heights(hx), c("1" = NA, "2" = "18", "3" = "27", "4" = "45"))
+
+  row_height(hx) <- c(NA, .3, NA)
+  expect_equal(heights(hx), c("1" = NA, "2" = NA, "3" = "27", "4" = NA))
+})

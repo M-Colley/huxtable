@@ -116,7 +116,7 @@ as_Workbook.huxtable <- function(ht,
     )
   }
 
-  set_excel_dimensions(wb, sheet, ht, start_row, start_col)
+  set_excel_dimensions(wb, sheet, ht, start_row, start_col, top_cap)
 
   return(wb)
 }
@@ -259,7 +259,7 @@ apply_excel_styles <- function(wb, sheet, ht, contents, start_row, start_col, to
 #' Set dimensions for an Excel worksheet
 #'
 #' @noRd
-set_excel_dimensions <- function(wb, sheet, ht, start_row, start_col) {
+set_excel_dimensions <- function(wb, sheet, ht, start_row, start_col, top_cap) {
   cw <- col_width(ht)
   if (!is.numeric(cw) || anyNA(cw)) cw <- rep(1 / ncol(ht), ncol(ht))
   basic_width <- 20 * ncol(ht)
@@ -270,13 +270,15 @@ set_excel_dimensions <- function(wb, sheet, ht, start_row, start_col) {
     widths = cw * w * basic_width
   )
 
-  if (is.numeric(rh <- row_height(ht)) && length(rh) > 0) {
+  # openxlsx would write an NA height as ht="NA", which is not a valid number
+  if (is.numeric(rh <- row_height(ht)) && !all(is.na(rh))) {
     table_height <- height(ht)
     if (is.na(table_height) || !is.numeric(table_height)) table_height <- 1
     basic_height <- 30 * nrow(ht)
+    set <- !is.na(rh)
     openxlsx::setRowHeights(wb, sheet,
-      rows = start_row - 1 + seq_len(nrow(ht)),
-      heights = rh * basic_height * table_height
+      rows = start_row - 1 + top_cap + which(set),
+      heights = rh[set] * basic_height * table_height
     )
   }
 }

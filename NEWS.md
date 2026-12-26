@@ -2,6 +2,9 @@
 
 * Bugfix: Typst output preserves the order of rows when headers occur
   in separate groups. Multiple header groups require Typst 0.14.0 or later.
+* Bugfix: `as_Workbook()` and `quick_xlsx()` apply `row_height()` to the table
+  rows when there is a caption above the table, and no longer write `NA` as a
+  row height.
 * Tweaks to documentation (thanks @M-Colley).
 
 # huxtable 6.0.2

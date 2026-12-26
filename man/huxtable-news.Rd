@@ -11,6 +11,9 @@ This help page simply gives the contents of NEWS.md.
 \itemize{
 \item Bugfix: Typst output preserves the order of rows when headers occur
 in separate groups. Multiple header groups require Typst 0.14.0 or later.
+\item Bugfix: \code{as_Workbook()} and \code{quick_xlsx()} apply \code{row_height()} to the table
+rows when there is a caption above the table, and no longer write \code{NA} as a
+row height.
 \item Tweaks to documentation (thanks @M-Colley).
 }
 }
